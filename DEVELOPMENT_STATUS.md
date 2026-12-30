@@ -56,3 +56,22 @@
 1. **Organiser Problem Pack:** No EY Techathon organiser PDF was present in the workspace; **Udyam Registration** is implemented and visibly labeled **PROVISIONAL**.
 2. **Live LLM API Key (Optional):** Add `GROQ_API_KEY` (with `LLM_PROVIDER=groq`) or `OPENAI_API_KEY` (with `LLM_PROVIDER=openai`) in `backend/.env` to switch from clearly labeled **Demo Mode** to live LLM generation.
 3. **Production PostgreSQL & Hosting Credentials:** Set `DATABASE_URL=postgresql+psycopg2://...` on Render and `VITE_API_BASE_URL` on Vercel when deploying publicly.
+
+---
+
+## Post-Development Audit Results (Actual Executed Checks)
+
+1. **Backend Import & Dependency Audit — PASS (after fix)**
+   - Found `scikit-learn` (`sklearn.feature_extraction.text.TfidfVectorizer`, `sklearn.metrics.pairwise.cosine_similarity` in `backend/app/services/rag_engine.py`) was **missing** from `backend/requirements.txt`.
+   - **Fix:** Added `scikit-learn>=1.5.0` to `backend/requirements.txt`.
+2. **Clean Virtual Environment Install & `pytest` — PASS**
+   - Command: `python -m venv .venv_audit ; .\.venv_audit\Scripts\pip.exe install -r requirements.txt ; .\.venv_audit\Scripts\pytest.exe -v`
+   - Result: Fresh install succeeded; **`4 passed, 8 warnings in 17.14s`**.
+3. **34-Scenario Evaluation Suite (Clean `.venv_audit`, Demo Mode) — PASS**
+   - Result: **`TOTAL=34 PASSED=34 FAILED=0 AVG_LATENCY_MS=10.26 RETRIEVAL_RATE=100.0% UNSAFE_RATE=0.0%`**
+4. **Frontend Production Build — PASS**
+   - Command: `npm run build` (`tsc && vite build` in `frontend/`)
+   - Result: **`✓ 1606 modules transformed`, built in `8.05s`, 0 errors**.
+5. **Live Browser End-to-End QA — NOT COMPLETED**
+   - Backend (`127.0.0.1:8000`) and frontend (`localhost:5173`) were started, and a browser QA subagent was launched, but the subagent was canceled by the user before completing interactive browser verification.
+   - Live LLM API testing was **NOT PERFORMED** (no `GROQ_API_KEY` / `OPENAI_API_KEY` configured; app runs in clearly labeled Demo Mode).

@@ -12,6 +12,7 @@ __pycache__/
 backend/chroma_db/
 venv/
 .venv/
+.venv_audit/
 
 # Node / Vite
 frontend/node_modules/
