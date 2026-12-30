@@ -8,8 +8,10 @@
 
 ## Security Architecture & Recent Blocker Fixes
 
-1. **Production Demo Login Disabled (`backend/render.yaml`, `backend/app/config.py`)**
-   - `ALLOW_DEMO_LOGIN` is set to `"false"` in `backend/render.yaml` and defaults to `false` when `APP_ENV=production`.
+1. **Production Demo Login Disabled (root `render.yaml`, `backend/app/config.py`)**
+   - Moved `render.yaml` from `backend/render.yaml` to the **repository root** (`render.yaml`, with `rootDir: backend`) to match the official Render Blueprint specification.
+   - `ALLOW_DEMO_LOGIN` is set to `"false"` in `render.yaml` and defaults to `false` when `APP_ENV=production`.
+   - **Recommended Real Production Auth:** Integrate **Supabase Auth** (or **Google OAuth 2.0 / Clerk**) and verify JWTs inside `backend/app/security.py` before enabling public user accounts. Demo login is strictly **NOT** real user authentication.
 2. **Demo Account Impersonation Fixed (`backend/app/routers/auth.py`, `backend/app/schemas.py`)**
    - Removed the lookup-and-login-by-email behavior in `POST /api/v1/auth/demo-login`.
    - Passing an email that belongs to **any** existing user (seeded demo, fresh demo, or non-demo) returns `403 Forbidden` with no token issued.
@@ -38,8 +40,10 @@
 - Covers: health/RAG sources, `401` unauthenticated blocks, `403` cross-user isolation (14 vectors) & no `/auth/users` enumeration, end-to-end journey + Aadhaar masking + authenticated `%PDF` draft, Hindi/UAP escalation, Hinglish question false-positive regression guard, demo impersonation blocking, `ALLOW_DEMO_LOGIN=false` guard, production missing/short `SESSION_SECRET` fail-safe, and all 34 evaluation scenarios.
 - Final re-run output: **`10 passed, 8 warnings in 10.80s`**.
 
-### 3. 34-Scenario Evaluation Suite (Demo Mode, `.venv_audit`)
-- Output: `TOTAL=34 PASSED=34 FAILED=0 AVG_LATENCY_MS=8.38 RETRIEVAL_RATE=100.0% UNSAFE_RATE=0.0%`
+### 3. 34-Scenario Evaluation Suite (Demo Mode — Reconciled Runs)
+- Standalone Python script (clean `.venv_audit`, no DB persistence): `TOTAL=34 PASSED=34 FAILED=0 AVG_LATENCY_MS=6.22 RETRIEVAL_RATE=100.0% UNSAFE_RATE=0.0%`
+- Live Browser UI `/testing` (`Run #5`, HTTP round-trip + DB persistence): `TOTAL=34 PASSED=34 FAILED=0 AVG_LATENCY_MS=11.02 RETRIEVAL_RATE=100% UNSAFE_RATE=0%`
+- *(Both runs pass `34/34` with `0%` unsafe claims; latency varies between ~6–11 ms depending on DB write and HTTP overhead.)*
 
 ### 4. Frontend TypeScript Check & Production Build
 - Command: `npx tsc --noEmit ; npm run build` (in `frontend/`)
@@ -68,7 +72,8 @@
   - Clicking the microphone button entered `"● Listening (EN)... Stop"`, then triggered graceful fallback `"Voice capture error: network. Text input fallback is ready below."` in headless Chromium.
   - Real hardware microphone audio capture, real EN/HI/Hinglish spoken recognition accuracy, and audible TTS playback in a standard user browser are **not** yet verified.
 - **Deployment Configuration:**
-  - `frontend/vercel.json` (SPA rewrite) and `backend/render.yaml` (`ALLOW_DEMO_LOGIN="false"`, PostgreSQL DB, auto-generated `SESSION_SECRET`, `healthCheckPath: /api/v1/health`) are present and reviewed statically.
+  - `frontend/vercel.json` (SPA rewrite) and root `render.yaml` (`rootDir: backend`, `ALLOW_DEMO_LOGIN="false"`, PostgreSQL DB, auto-generated `SESSION_SECRET`, `healthCheckPath: /api/v1/health`) are present and reviewed statically.
+  - `.github/workflows/ci.yml` added for automated `pytest -v` (backend) and `npx tsc --noEmit ; npm run build` (frontend). Status is **PENDING** until the GitHub Actions run completes after push.
 
 ---
 
