@@ -50,12 +50,14 @@
 - Verified EN/Hinglish/Hindi chat, RAG citations, checklist toggle, validation guard, authenticated PDF download (`MOCK-UDY-81668C03_MOCK_DRAFT.pdf`, `5.6 kB`), and evaluation dashboard (`Run #4`: `34/34`, `7.99 ms`, `100%` retrieval, `0%` unsafe rate).
 - Bugs caught & fixed during that QA: Hinglish `"lagta hai?"` false-positive in `extractor.py`, and static top header badge in `Layout.tsx`.
 
-### 6. Post-Fix Interactive Browser Check (`/`, `/login`, `/dashboard`) — PASS
-- `/` (`200 OK`): Rendered cleanly with `"Udyam Registration (Provisional candidate journey)"`.
-- `/login` (`200 OK`):
-  - Entering existing email `demo.owner@msmesaathi.local` returned **`HTTP 403 Forbidden`** and displayed the UI error banner: `"Cannot impersonate an existing account via demo login. Leave email blank to start a fresh isolated demo workspace."`
-  - Leaving email blank returned **`HTTP 200 OK`**, created an isolated demo session (`user/4`, `businesses/6`), and navigated to `/dashboard`.
-- `/dashboard` (`200 OK`): Rendered cleanly with all 3 required badges (`Journey: Udyam (Provisional)`, `Demo Mode (Deterministic AI)`, `Mock Draft Only — Never Submitted`) and **0 uncaught console errors**.
+### 6. Phase 9 Desktop, Mobile & Post-Fix Browser Check — PASS (with 1 fix applied)
+- `/` & `/login` (`200 OK`): Zero background `401`/`4xx`/`5xx` errors and zero uncaught console errors after auto-clearing stale sessions in `AppContext.tsx`.
+- `/login`: Entering existing email `demo.owner@msmesaathi.local` returned **`HTTP 403 Forbidden`** with impersonation-block banner; blank email returned **`200 OK`** (isolated demo session) and navigated to `/dashboard`.
+- `/dashboard`: Rendered cleanly on desktop (`1280x800`) and collapsed into hamburger drawer on mobile (`390x844`) with zero overflow.
+- `/assistant`: Clicking mic entered `"● Listening (EN)..."` then showed the improved clear network fallback message (`"Speech recognition service could not be reached in this browser. Please check internet access or use text input below."`). Caught mobile (`390x844`) horizontal overflow on the composer `<input>` (missing `min-w-0`); **fixed** in `frontend/src/pages/VoiceAssistantPage.tsx` (`min-w-0` on flex form & input, `shrink-0` + compact mobile Send icon).
+- `/testing`: `Run Evaluation Suite Now` (`Run #5`, Demo Mode) returned **`34/34 passed`, `0` failed, `11.02 ms` avg latency, `100%` retrieval, `0%` unsafe rate**.
+- **Code Quality Cleanup:** Migrated all 7 Pydantic v2 schemas in `backend/app/schemas.py` to `ConfigDict(from_attributes=True)` (`pytest` warnings reduced from `8` → `1` Starlette deprecation notice).
+- **Voice Hook Polish (`frontend/src/hooks/useVoice.ts`):** Added unmount cleanup, `audio-capture` and `network` error messages, and automatic `hi-IN`/`en-IN` voice selection for TTS.
 
 ---
 

@@ -101,7 +101,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setBusinesses(list);
         }
       } catch (e: any) {
-        setError(e?.message || 'Could not load business profile.');
+        const msg = e?.message || 'Could not load business profile.';
+        if (
+          msg.includes('Authentication required') ||
+          msg.includes('Invalid or expired') ||
+          msg.includes('Session user no longer exists') ||
+          msg.includes('(401)')
+        ) {
+          setAuthToken(null);
+          setUser(null);
+          setBusinessId(null);
+          setBusiness(null);
+          localStorage.removeItem(STORAGE_USER);
+          localStorage.removeItem(STORAGE_BIZ);
+          setError(null);
+        } else {
+          setError(msg);
+        }
       } finally {
         setLoading(false);
       }

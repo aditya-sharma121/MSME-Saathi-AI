@@ -21,6 +21,16 @@ export function useVoice(language: LanguageCode) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     setSttSupported(Boolean(SpeechRec));
     setTtsSupported(typeof window !== 'undefined' && 'speechSynthesis' in window);
+    return () => {
+      try {
+        recRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
   }, []);
 
   const getLocale = (lang: LanguageCode) => {
@@ -62,10 +72,18 @@ export function useVoice(language: LanguageCode) {
         rec.onerror = (event: any) => {
           if (event.error === 'not-allowed' || event.error === 'permission-denied') {
             setVoiceError(
-              'Microphone permission denied. Please allow microphone access in your browser settings or use text input.'
+              'Microphone permission denied. Please allow microphone access in your browser settings or use text input below.'
+            );
+          } else if (event.error === 'audio-capture') {
+            setVoiceError(
+              'No working microphone was found on this device. Text input fallback is ready below.'
             );
           } else if (event.error === 'no-speech') {
             setVoiceError('No speech detected. Please speak clearly into the microphone or type below.');
+          } else if (event.error === 'network') {
+            setVoiceError(
+              'Speech recognition service could not be reached in this browser. Please check internet access or use text input below.'
+            );
           } else {
             setVoiceError(`Voice capture error: ${event.error}. Text input fallback is ready below.`);
           }
@@ -111,7 +129,15 @@ export function useVoice(language: LanguageCode) {
           .replace(/[⚠️✅💰📄🧾🧭ℹ️🎉❓]/g, '')
           .trim();
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = getLocale(langOverride || language);
+        const targetLocale = getLocale(langOverride || language);
+        utter.lang = targetLocale;
+        const voices = window.speechSynthesis.getVoices?.() || [];
+        const matchedVoice =
+          voices.find((v) => v.lang === targetLocale) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith(targetLocale.slice(0, 2)));
+        if (matchedVoice) {
+          utter.voice = matchedVoice;
+        }
         utter.rate = 0.96;
         utter.onstart = () => setIsSpeaking(true);
         utter.onend = () => setIsSpeaking(false);

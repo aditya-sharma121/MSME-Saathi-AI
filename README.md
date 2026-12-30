@@ -84,8 +84,9 @@ pytest -v
 
 ## Verified Local Test Results
 
-- **Pytest Suite:** `4/4 passed` (health/RAG, end-to-end journey + PDF draft, Hindi + UAP routing, 34-scenario suite)
-- **34-Scenario Evaluation Suite (Demo Mode):** `34/34 passed`, Avg latency `5.83 ms`, RAG retrieval `100.0%`, Unsafe submission claims `0.0%`, API cost `$0.00`
-- **Frontend Production Build:** `tsc && vite build` passed (`0` errors)
+- **Pytest Suite (clean `.venv_audit`):** `10 passed, 1 warning in 11.09s` (health/RAG, `401` unauth blocks, `403` cross-user isolation & no `/auth/users` enumeration, demo impersonation blocking, `ALLOW_DEMO_LOGIN=false` guard, production `SESSION_SECRET` fail-safe, Aadhaar masking, PDF draft, Hindi/UAP routing, Hinglish question regression guard, 34-scenario suite)
+- **34-Scenario Evaluation Suite (Demo Mode):** `34/34 passed`, Avg latency `6.22 ms`, RAG retrieval `100.0%`, Unsafe submission claims `0.0%`, API cost `$0.00`
+- **Frontend Check & Build:** `npx tsc --noEmit ; npm run build` passed (`0` errors, `1606` modules)
+- **Browser QA:** 12/12 desktop pages verified with `0` console errors and `0` HTTP `>= 400` errors; mobile (`390x844`) voice composer `min-w-0` overflow bug caught and fixed in `VoiceAssistantPage.tsx` (note: physical hardware mic/audible TTS and public Render/Vercel deployment remain pending).
 
 See [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md), [API_DOCUMENTATION.md](./docs/API_DOCUMENTATION.md), and [DEPLOYMENT_AND_DEMO.md](./docs/DEPLOYMENT_AND_DEMO.md) for full details.

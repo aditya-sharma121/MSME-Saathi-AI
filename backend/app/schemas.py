@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # ---------- Auth / Users ----------
@@ -22,8 +22,7 @@ class UserOut(BaseModel):
     is_demo: bool
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ---------- Business Profile ----------
@@ -101,8 +100,7 @@ class BusinessOut(BaseModel):
     escalation_reason: Optional[str] = None
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ---------- Assistant / Conversation ----------
@@ -143,8 +141,7 @@ class MessageOut(BaseModel):
     estimated_cost_usd: Optional[float] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ChatResponse(BaseModel):
@@ -172,8 +169,7 @@ class SourceDocumentOut(BaseModel):
     tags: List[str]
     chunks: List[Dict[str, Any]]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RAGSearchRequest(BaseModel):
@@ -203,8 +199,7 @@ class ChecklistItemOut(BaseModel):
     source_url: Optional[str] = None
     source_code: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ---------- Mock Application ----------
@@ -225,8 +220,7 @@ class MockApplicationOut(BaseModel):
     pdf_generated_at: Optional[datetime] = None
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ---------- Evaluation ----------
@@ -243,5 +237,4 @@ class EvaluationRunOut(BaseModel):
     results: List[Dict[str, Any]]
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

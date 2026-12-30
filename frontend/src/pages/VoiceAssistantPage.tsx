@@ -256,7 +256,7 @@ export const VoiceAssistantPage: React.FC = () => {
               e.preventDefault();
               sendMessage(input, 'text');
             }}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 min-w-0"
           >
             <button
               type="button"
@@ -281,14 +281,14 @@ export const VoiceAssistantPage: React.FC = () => {
                   ? 'Apna business sawaal bolein ya type karein...'
                   : 'Type or speak your business requirement...'
               }
-              className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 sm:px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="h-11 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
+              className="h-11 shrink-0 px-3.5 sm:px-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
             >
-              <Send className="h-4 w-4" /> Send
+              <Send className="h-4 w-4" /> <span className="hidden sm:inline">Send</span>
             </button>
           </form>
         </div>
