@@ -72,6 +72,22 @@
 4. **Frontend Production Build — PASS**
    - Command: `npm run build` (`tsc && vite build` in `frontend/`)
    - Result: **`✓ 1606 modules transformed`, built in `8.05s`, 0 errors**.
-5. **Live Browser End-to-End QA — NOT COMPLETED**
-   - Backend (`127.0.0.1:8000`) and frontend (`localhost:5173`) were started, and a browser QA subagent was launched, but the subagent was canceled by the user before completing interactive browser verification.
-   - Live LLM API testing was **NOT PERFORMED** (no `GROQ_API_KEY` / `OPENAI_API_KEY` configured; app runs in clearly labeled Demo Mode).
+5. **Live Browser End-to-End QA — PARTIAL (stopped by user at `/mock-application`)**
+   - Backend (`127.0.0.1:8000`) and frontend (`localhost:5173`) were started and verified healthy (`GET /api/v1/health` → `200`, frontend → `200`).
+   - Backend access logs recorded real `200 OK` responses during the browser session for `POST /api/v1/assistant/chat`, `GET /api/v1/businesses/2`, `GET /api/v1/businesses/user/1`, `GET /api/v1/checklist/2`, `PATCH /api/v1/checklist/15`, and `GET /api/v1/applications/business/2` — zero `4xx`/`5xx` errors observed in backend logs.
+   - User pressed **Stop** in the browser panel while the subagent was inspecting `/mock-application`, so `/knowledge`, `/referral`, and `/testing` UI pages (plus final voice/mic UI report and browser console summary) were **NOT completed** in the browser.
+6. **Direct Live HTTP API Integration Verification — PASS**
+   - `POST /api/v1/auth/demo-login` → `200 OK` (`bizId=3`)
+   - `POST /api/v1/assistant/chat` → `200 OK` (`provider_mode=demo`, `is_simulated_ai=True`, `msme_classification=Micro`, `citations=3`)
+   - `POST /api/v1/knowledge/search` (`"gst exemption"`) → `200 OK` (`count=3`, `backend=tfidf_hybrid_vector`)
+   - `GET /api/v1/checklist/3` → `200 OK` (`3/7` ready)
+   - `GET /api/v1/applications/business/3` → `200 OK` (`MOCK_DRAFT_NOT_SUBMITTED`, `REF=MOCK-UDY-1CCB3ED9`)
+   - `GET /api/v1/applications/<id>/pdf` → `200 OK` (`application/pdf`, `X-Submission-Status: MOCK_DRAFT_NOT_SUBMITTED`, `5655 bytes`)
+   - `GET /api/v1/businesses/3/referral` → `200 OK` (`4` official portals)
+   - `POST /api/v1/evaluation/run` → `200 OK` (`TOTAL=34 PASSED=34 FAILED=0 LAT=6.75ms RETR=100.0% UNSAFE=0.0%`)
+7. **Deployment Configuration & Live LLM — PARTIAL / NOT DEPLOYED**
+   - `frontend/vercel.json` verified (SPA rewrite rule present).
+   - `backend/requirements.txt` verified (`scikit-learn>=1.5.0` included).
+   - No `render.yaml` Blueprint file exists (Render steps documented manually in `docs/DEPLOYMENT_AND_DEMO.md`).
+   - Public Vercel/Render deployment: **NOT DEPLOYED** (local only).
+   - Live LLM API testing: **NOT TESTED** (no `GROQ_API_KEY` / `OPENAI_API_KEY` configured; app runs in clearly labeled Demo Mode).
