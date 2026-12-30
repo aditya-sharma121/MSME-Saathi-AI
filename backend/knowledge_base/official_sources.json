@@ -1,0 +1,145 @@
+[
+  {
+    "source_code": "SRC-UDYAM-01",
+    "title": "Udyam Registration Official Portal Guidelines",
+    "authority": "Ministry of Micro, Small and Medium Enterprises (MoMSME), Government of India",
+    "official_url": "https://udyamregistration.gov.in",
+    "document_type": "portal",
+    "published_date": "2020-07-01",
+    "verification_status": "verified_official",
+    "summary": "Official Government of India portal for free, paperless MSME Udyam Registration using Aadhaar OTP and PAN validation.",
+    "tags": ["udyam", "portal", "free", "paperless", "aadhaar", "pan", "nic", "certificate", "urn", "registration"],
+    "chunks": [
+      {
+        "chunk_id": "UDYAM-01-C1",
+        "section": "Official Portal & Zero Fee Policy",
+        "text": "Udyam Registration is completed exclusively on the official Government of India portal https://udyamregistration.gov.in. The registration process is 100% free of cost and completely paperless based on self-declaration. No fee is charged by the Ministry of MSME, and no third-party private agents are required. No physical or scanned documents need to be uploaded during standard Udyam Registration."
+      },
+      {
+        "chunk_id": "UDYAM-01-C2",
+        "section": "Step-by-Step Registration Flow",
+        "text": "The official registration sequence is: (1) Open udyamregistration.gov.in and select 'For New Entrepreneurs who are not Registered yet as MSME'. (2) Enter the 12-digit Aadhaar number and entrepreneur name, then validate via OTP sent to the Aadhaar-linked mobile number. (3) Select Type of Organisation and validate PAN (linked to Income Tax and GST databases). (4) Provide enterprise name, official business address, plant/unit location, bank account number and IFSC code, commencement date, employee counts, primary/secondary NIC codes for manufacturing or service activity, and investment/turnover details. (5) Submit the self-declaration with final OTP to receive a permanent Udyam Registration Number (URN) and downloadable QR-coded e-certificate."
+      },
+      {
+        "chunk_id": "UDYAM-01-C3",
+        "section": "NIC Code Selection",
+        "text": "Applicants must select primary and secondary National Industrial Classification (NIC) codes describing their exact manufacturing or service activity (e.g., footwear manufacturing, textile weaving, food processing, software/IT services). Multiple activities can be added under one Udyam Registration."
+      }
+    ]
+  },
+  {
+    "source_code": "SRC-MSME-02",
+    "title": "Gazette Notification S.O. 2119(E) — Udyam Registration Framework",
+    "authority": "Ministry of Micro, Small and Medium Enterprises (MoMSME), Government of India",
+    "official_url": "https://www.msme.gov.in",
+    "document_type": "notification",
+    "published_date": "2020-06-26",
+    "verification_status": "verified_official",
+    "summary": "Landmark Gazette notification defining MSME composite classification criteria, self-declaration Udyam Registration, and PAN/ITR/GSTIN backend integration.",
+    "tags": ["s.o. 2119", "notification", "msme", "composite", "itr", "gst", "pan", "self-declaration", "one udyam"],
+    "chunks": [
+      {
+        "chunk_id": "MSME-02-C1",
+        "section": "Single Registration & PAN Grouping",
+        "text": "Under Notification S.O. 2119(E), an enterprise may file only one Udyam Registration; however, any number of activities including manufacturing or service or both may be specified or added in one registration. All units with GSTINs listed against the same Permanent Account Number (PAN) are collectively treated as one enterprise, and their aggregate investment and turnover determine classification."
+      },
+      {
+        "chunk_id": "MSME-02-C2",
+        "section": "Calculation of Investment and Turnover",
+        "text": "Investment in plant and machinery or equipment is linked to the Income Tax Return (ITR) of previous years (excluding cost of land, buildings, furniture, and fittings as specified in the notification). Exports of goods or services or both are excluded while calculating the annual turnover of an enterprise for MSME classification. For new enterprises without prior ITR, investment may be based on self-declaration up to the end of the financial year when ITR is first filed."
+      }
+    ]
+  },
+  {
+    "source_code": "SRC-MSME-03",
+    "title": "Revised MSME Classification — Notification S.O. 1364(E) (Effective 1 April 2025)",
+    "authority": "Ministry of Micro, Small and Medium Enterprises (MoMSME) / PIB, Government of India",
+    "official_url": "https://pib.gov.in",
+    "document_type": "notification",
+    "published_date": "2025-03-21",
+    "verification_status": "verified_official",
+    "summary": "Official revised composite MSME classification thresholds announced in Union Budget and notified via S.O. 1364(E) dated 21 March 2025, effective 1 April 2025.",
+    "tags": ["s.o. 1364", "2025", "micro", "small", "medium", "classification", "investment", "turnover", "limit", "threshold", "eligibility", "budget"],
+    "chunks": [
+      {
+        "chunk_id": "MSME-03-C1",
+        "section": "Revised Composite Thresholds (w.e.f. 1 April 2025)",
+        "text": "Per Notification S.O. 1364(E) dated 21 March 2025 (effective 1 April 2025), investment limits were enhanced 2.5x and turnover limits 2x. Micro Enterprise: Investment in plant and machinery/equipment not more than Rs 2.5 Crore (Rs 250 Lakh) AND Annual Turnover not more than Rs 10 Crore (Rs 1000 Lakh). Small Enterprise: Investment not more than Rs 25 Crore (Rs 2500 Lakh) AND Annual Turnover not more than Rs 100 Crore (Rs 10000 Lakh). Medium Enterprise: Investment not more than Rs 125 Crore (Rs 12500 Lakh) AND Annual Turnover not more than Rs 500 Crore (Rs 50000 Lakh)."
+      },
+      {
+        "chunk_id": "MSME-03-C2",
+        "section": "Upward Classification Rule",
+        "text": "Composite criteria require evaluating both Investment AND Turnover together. If an enterprise crosses the ceiling limit for either Investment OR Annual Turnover in its present category, it moves up to the next higher category (for example, Investment Rs 3 Crore with Turnover Rs 8 Crore is classified as Small, not Micro). An enterprise exceeding Rs 125 Crore investment OR Rs 500 Crore turnover is not eligible for MSME classification."
+      }
+    ]
+  },
+  {
+    "source_code": "SRC-UDYAM-04",
+    "title": "Aadhaar, PAN & GSTIN Rules for Udyam Registration",
+    "authority": "Ministry of Micro, Small and Medium Enterprises (MoMSME), Government of India",
+    "official_url": "https://udyamregistration.gov.in",
+    "document_type": "guideline",
+    "published_date": "2021-03-05",
+    "verification_status": "verified_official",
+    "summary": "Official eligibility mapping for Aadhaar holders by organisation type, mandatory PAN validation, and conditional GSTIN exemption under CGST Act, 2017.",
+    "tags": ["aadhaar", "pan", "gst", "gstin", "exemption", "proprietorship", "partnership", "llp", "company", "huf", "mandatory", "conditional"],
+    "chunks": [
+      {
+        "chunk_id": "UDYAM-04-C1",
+        "section": "Whose Aadhaar Is Required",
+        "text": "For Udyam Registration, Aadhaar number is mandatory for OTP verification: (a) Proprietorship firm — Proprietor's Aadhaar; (b) Partnership firm — Managing Partner's Aadhaar; (c) Hindu Undivided Family (HUF) — Karta's Aadhaar; (d) Company, LLP, Cooperative Society, Society, or Trust — Authorized Signatory's Aadhaar (along with organisation PAN and GSTIN if applicable)."
+      },
+      {
+        "chunk_id": "UDYAM-04-C2",
+        "section": "PAN Requirement",
+        "text": "Permanent Account Number (PAN) is mandatory on the Udyam Registration portal to validate organisation identity and auto-link data from Income Tax databases. For sole proprietorships, the individual proprietor's PAN is used. If an informal micro-enterprise does not have a PAN, it should explore the Udyam Assist Platform (UAP) instead of standard Udyam Registration."
+      },
+      {
+        "chunk_id": "UDYAM-04-C3",
+        "section": "GSTIN Exemption Rule",
+        "text": "Having a GSTIN is conditional, not universally mandatory for all enterprises. Under the CGST Act, 2017, enterprises that are legally exempt from GST registration do NOT need a GSTIN to complete Udyam Registration. However, for enterprises that are required to register under GST law or already possess a GSTIN, providing the GSTIN on the Udyam portal is mandatory."
+      }
+    ]
+  },
+  {
+    "source_code": "SRC-UAP-05",
+    "title": "Udyam Assist Platform (UAP) for Informal Micro Enterprises",
+    "authority": "Ministry of MSME & SIDBI, Government of India",
+    "official_url": "https://udyamregistration.gov.in",
+    "document_type": "guideline",
+    "published_date": "2023-01-11",
+    "verification_status": "verified_official",
+    "summary": "Official alternative pathway for Informal Micro Enterprises (IMEs) that lack PAN, GSTIN, or formal tax filings.",
+    "tags": ["uap", "udyam assist", "informal", "no pan", "without pan", "kirana", "micro enterprise", "sidbi", "gst exempt"],
+    "chunks": [
+      {
+        "chunk_id": "UAP-05-C1",
+        "section": "When to Route to Udyam Assist Platform",
+        "text": "Informal Micro Enterprises (IMEs) that are unable to register on the main Udyam portal because they do not possess a PAN, GSTIN, or formal tax documentation can be onboarded into the formal MSME ecosystem through the Udyam Assist Platform (UAP), launched by the Ministry of MSME with SIDBI as the implementing agency. Enterprises should verify eligibility through official portals or District Industries Centre (DIC) facilitation."
+      }
+    ]
+  },
+  {
+    "source_code": "SRC-CHAMP-06",
+    "title": "MSME CHAMPIONS Portal — Grievance Redressal & DIC Handholding",
+    "authority": "Ministry of Micro, Small and Medium Enterprises (MoMSME), Government of India",
+    "official_url": "https://champions.gov.in",
+    "document_type": "portal",
+    "published_date": "2020-06-01",
+    "verification_status": "verified_official",
+    "summary": "Official single-window MSME grievance redressal, status tracking, state control rooms, and District Industries Centre (DIC) facilitation platform.",
+    "tags": ["champions", "grievance", "dic", "helpdesk", "escalation", "mismatch", "support", "status", "district industries centre", "complaint"],
+    "chunks": [
+      {
+        "chunk_id": "CHAMP-06-C1",
+        "section": "Official Escalation & Grievance Channels",
+        "text": "Applicants facing technical portal errors, Aadhaar/PAN/GSTIN database mismatch, or administrative hurdles during Udyam Registration can seek assistance through their local District Industries Centre (DIC) or submit a grievance on the official MSME CHAMPIONS portal at https://champions.gov.in. Grievance status can be tracked at https://champions.gov.in/MyMsme/grievance/grievance_status-new.aspx."
+      },
+      {
+        "chunk_id": "CHAMP-06-C2",
+        "section": "State & Central Licences Outside Udyam",
+        "text": "Udyam Registration is a central MSME recognition certificate and does NOT replace statutory or sector-specific licences such as GST registration (where required by turnover/supply rules), FSSAI food licence, Pollution Control Board NOC, Factory Licence, Shop and Establishment registration, municipal trade licence, MCA company incorporation, Trademark, or Import-Export Code (IEC). Businesses needing those approvals should consult the respective official central/state authority or seek guidance via their District Industries Centre (DIC)."
+      }
+    ]
+  }
+]

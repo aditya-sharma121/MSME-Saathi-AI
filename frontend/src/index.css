@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.gradient-hero {
+  background: radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.16), transparent 45%),
+              radial-gradient(circle at 85% 25%, rgba(124, 58, 237, 0.14), transparent 45%),
+              linear-gradient(135deg, #060e1c 0%, #0b192f 55%, #172554 100%);
+}
+
+.pulse-ring {
+  animation: pulseRing 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+  }
+}
