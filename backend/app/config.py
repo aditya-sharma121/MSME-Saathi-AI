@@ -56,6 +56,18 @@ class Settings:
     knowledge_base_path: Path = BASE_DIR / "knowledge_base" / "official_sources.json"
 
     @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
+
+    def validate_production_security(self) -> None:
+        """Fail fast in production if SESSION_SECRET is missing or weak."""
+        if self.is_production and (not self.session_secret or len(self.session_secret) < 32):
+            raise RuntimeError(
+                "FATAL: SESSION_SECRET must be set to a strong secret (>= 32 characters) "
+                "when APP_ENV=production."
+            )
+
+    @property
     def cors_origins(self) -> List[str]:
         # Never allow wildcard '*' with allow_credentials=True
         return [o.strip() for o in self.cors_origins_raw.split(",") if o.strip() and o.strip() != "*"]

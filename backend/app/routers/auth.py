@@ -5,6 +5,8 @@ It is NOT real authentication or government identity verification.
 """
 from __future__ import annotations
 
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -20,40 +22,49 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 
 @router.post("/demo-login", response_model=dict)
 def demo_login(payload: DemoLoginRequest, db: Session = Depends(get_db)):
+    """Create an isolated demo workspace session.
+
+    SECURITY:
+    - Disabled when ALLOW_DEMO_LOGIN=false (default in production).
+    - NEVER authenticates into or impersonates an existing user account by email.
+    - If a caller supplies an email that already belongs to any existing user, returns 403.
+    """
     settings = get_settings()
     if not settings.allow_demo_login:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Demo login is disabled in this production environment.",
+            detail="Demo login is disabled in this environment.",
         )
 
-    user = None
-    if payload.email:
-        user = db.query(User).filter_by(email=payload.email).first()
-    if not user:
-        user = User(
-            name=payload.name,
-            email=payload.email or f"demo.{abs(hash(payload.name)) % 100000}@msmesaathi.local",
-            preferred_language=payload.preferred_language,
-            is_demo=True,
-        )
-        db.add(user)
-        db.flush()
+    requested_email = (payload.email or "").strip().lower()
+    if requested_email:
+        existing = db.query(User).filter(User.email == requested_email).first()
+        if existing is not None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "Cannot impersonate an existing account via demo login. "
+                    "Leave email blank to start a fresh isolated demo workspace."
+                ),
+            )
+        demo_email = requested_email
     else:
-        user.preferred_language = payload.preferred_language
+        demo_email = f"demo.{uuid.uuid4().hex[:10]}@demo.msmesaathi.local"
 
-    biz = (
-        db.query(BusinessProfile)
-        .filter_by(user_id=user.id)
-        .order_by(BusinessProfile.id.asc())
-        .first()
+    user = User(
+        name=payload.name.strip(),
+        email=demo_email,
+        preferred_language=payload.preferred_language,
+        is_demo=True,
     )
-    if not biz:
-        biz = BusinessProfile(user_id=user.id, owner_name=user.name.replace(" (Demo)", ""))
-        db.add(biz)
-        db.flush()
-        evaluate_journey_and_gaps(db, biz, "")
-        update_workflow_progress(db, biz)
+    db.add(user)
+    db.flush()
+
+    biz = BusinessProfile(user_id=user.id, owner_name=user.name.replace(" (Demo)", ""))
+    db.add(biz)
+    db.flush()
+    evaluate_journey_and_gaps(db, biz, "")
+    update_workflow_progress(db, biz)
 
     db.commit()
     db.refresh(user)
@@ -66,7 +77,7 @@ def demo_login(payload: DemoLoginRequest, db: Session = Depends(get_db)):
         "user": UserOut.model_validate(user).model_dump(),
         "default_business_id": biz.id,
         "mode": "demo_auth",
-        "note": "Demo session token ONLY — NOT real or government authentication.",
+        "note": "Isolated demo session ONLY — NOT real or government authentication.",
     }
 
 

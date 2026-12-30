@@ -16,7 +16,7 @@ export const LandingPage: React.FC = () => {
   const { loginDemo } = useApp();
 
   const handleQuickDemo = async () => {
-    await loginDemo('Rajesh Kumar (Demo)', 'demo.owner@msmesaathi.local', 'en');
+    await loginDemo('Rajesh Kumar (Demo)', undefined, 'en');
     navigate('/dashboard');
   };
 

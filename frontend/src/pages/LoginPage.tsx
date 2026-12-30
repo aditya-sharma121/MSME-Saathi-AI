@@ -8,7 +8,7 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { loginDemo, loading } = useApp();
   const [name, setName] = useState('Rajesh Kumar');
-  const [email, setEmail] = useState('demo.owner@msmesaathi.local');
+  const [email, setEmail] = useState('');
   const [lang, setLang] = useState<LanguageCode>('en');
   const [err, setErr] = useState<string | null>(null);
 
@@ -16,7 +16,7 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setErr(null);
     try {
-      await loginDemo(`${name} (Demo)`, email, lang);
+      await loginDemo(`${name} (Demo)`, email.trim() || undefined, lang);
       navigate('/dashboard');
     } catch (ex: any) {
       setErr(ex?.message || 'Unable to start demo session. Is the FastAPI backend running?');
@@ -56,9 +56,10 @@ export const LoginPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Demo Email (Workspace ID)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Optional Email (Blank = Fresh Isolated Demo Session)</label>
             <input
               type="email"
+              placeholder="Leave blank for isolated demo session"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"

@@ -221,6 +221,84 @@ def test_question_does_not_falsely_answer_yes_no_field():
     assert "has_aadhaar" not in extracted
 
 
+def test_demo_login_blocks_account_impersonation():
+    client = _get_client()
+    from app.models import User
+
+    # 1. Seeded demo user cannot be impersonated by email
+    r_seeded = client.post(
+        "/api/v1/auth/demo-login",
+        json={"name": "Attacker", "email": "demo.owner@msmesaathi.local", "preferred_language": "en"},
+    )
+    assert r_seeded.status_code == 403
+    assert "access_token" not in r_seeded.json()
+
+    # 2. Existing non-demo user cannot be impersonated by email
+    db = SessionLocal()
+    try:
+        real_user = User(name="Real Owner", email="real.owner@company.local", preferred_language="en", is_demo=False)
+        db.add(real_user)
+        db.commit()
+    finally:
+        db.close()
+
+    r_real = client.post(
+        "/api/v1/auth/demo-login",
+        json={"name": "Attacker", "email": "real.owner@company.local", "preferred_language": "en"},
+    )
+    assert r_real.status_code == 403
+    assert "access_token" not in r_real.json()
+
+    # 3. Another fresh demo user cannot be impersonated by email
+    victim, _ = _login(client, "Victim", "victim@test.local")
+    r_victim = client.post(
+        "/api/v1/auth/demo-login",
+        json={"name": "Attacker", "email": "victim@test.local", "preferred_language": "en"},
+    )
+    assert r_victim.status_code == 403
+    assert "access_token" not in r_victim.json()
+
+    # 4. Omitting email creates a separate isolated demo account
+    iso1 = client.post("/api/v1/auth/demo-login", json={"name": "Guest 1", "preferred_language": "en"})
+    iso2 = client.post("/api/v1/auth/demo-login", json={"name": "Guest 2", "preferred_language": "en"})
+    assert iso1.status_code == 200 and iso2.status_code == 200
+    assert iso1.json()["user"]["id"] != iso2.json()["user"]["id"]
+    assert iso1.json()["user"]["id"] != victim["user"]["id"]
+
+
+def test_demo_login_disabled_when_flag_false(monkeypatch):
+    client = _get_client()
+    from app.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "allow_demo_login", False)
+    r = client.post("/api/v1/auth/demo-login", json={"name": "Guest", "preferred_language": "en"})
+    assert r.status_code == 403
+    assert "disabled" in r.json()["detail"].lower()
+
+
+def test_production_fails_safely_without_session_secret():
+    import pytest
+    from app.config import Settings
+
+    s_missing = Settings()
+    s_missing.app_env = "production"
+    s_missing.session_secret = ""
+    with pytest.raises(RuntimeError, match="SESSION_SECRET"):
+        s_missing.validate_production_security()
+
+    s_short = Settings()
+    s_short.app_env = "production"
+    s_short.session_secret = "too-short"
+    with pytest.raises(RuntimeError, match="SESSION_SECRET"):
+        s_short.validate_production_security()
+
+    s_ok = Settings()
+    s_ok.app_env = "production"
+    s_ok.session_secret = "x" * 32
+    s_ok.validate_production_security()  # must not raise
+
+
 def test_evaluation_suite_all_pass():
     client = _get_client()
     _, headers = _login(client, "Evaluator", "eval@test.local")

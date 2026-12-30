@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 # ---------- Auth / Users ----------
 class DemoLoginRequest(BaseModel):
     name: str = Field(default="Rajesh Kumar", min_length=1, max_length=120)
-    email: Optional[str] = Field(default="demo.owner@msmesaathi.local", max_length=200)
+    email: Optional[str] = Field(default=None, max_length=200)
     preferred_language: str = Field(default="en", pattern="^(en|hi|hinglish)$")
 
 

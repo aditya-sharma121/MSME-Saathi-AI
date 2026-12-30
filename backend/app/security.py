@@ -27,6 +27,7 @@ _EPHEMERAL_SECRET = secrets.token_urlsafe(32)
 
 def _get_signing_key() -> bytes:
     settings = get_settings()
+    settings.validate_production_security()
     raw = settings.session_secret or _EPHEMERAL_SECRET
     return raw.encode("utf-8")
 

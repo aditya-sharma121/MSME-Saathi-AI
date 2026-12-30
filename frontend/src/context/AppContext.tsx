@@ -124,11 +124,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [user, businessId]);
 
   const loginDemo = useCallback(
-    async (name = 'Rajesh Kumar (Demo)', email = 'demo.owner@msmesaathi.local', lang: LanguageCode = language) => {
+    async (name = 'Rajesh Kumar (Demo)', email?: string, lang: LanguageCode = language) => {
       setLoading(true);
       setError(null);
       try {
-        const res = await api.demoLogin({ name, email, preferred_language: lang });
+        const payload: { name: string; email?: string; preferred_language: LanguageCode } = {
+          name,
+          preferred_language: lang,
+        };
+        if (email && email.trim()) payload.email = email.trim();
+        const res = await api.demoLogin(payload);
         setAuthToken(res.access_token);
         setUser(res.user);
         setBusinessId(res.default_business_id);
