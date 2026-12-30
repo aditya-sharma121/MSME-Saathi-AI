@@ -12,14 +12,37 @@ import type {
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const STORAGE_TOKEN = 'msme_saathi_token';
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_TOKEN);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(STORAGE_TOKEN, token);
+    else localStorage.removeItem(STORAGE_TOKEN);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getAuthToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((options.headers as Record<string, string>) || {}),
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
     ...options,
+    headers,
   });
   if (!res.ok) {
     let errText = `Request failed (${res.status})`;
@@ -45,10 +68,15 @@ export const api = {
     }>('/health'),
 
   demoLogin: (payload: { name: string; email?: string; preferred_language: LanguageCode }) =>
-    request<{ user: User; default_business_id: number; mode: string; note: string }>(
-      '/auth/demo-login',
-      { method: 'POST', body: JSON.stringify(payload) }
-    ),
+    request<{
+      access_token: string;
+      token_type: string;
+      is_demo_session: boolean;
+      user: User;
+      default_business_id: number;
+      mode: string;
+      note: string;
+    }>('/auth/demo-login', { method: 'POST', body: JSON.stringify(payload) }),
 
   listUserBusinesses: (userId: number) =>
     request<BusinessProfile[]>(`/businesses/user/${userId}`),
@@ -146,6 +174,32 @@ export const api = {
     }),
 
   pdfDownloadUrl: (applicationId: number) => `${API_BASE}/applications/${applicationId}/pdf`,
+
+  downloadMockPdf: async (applicationId: number, referenceCode: string) => {
+    const token = getAuthToken();
+    const res = await fetch(`${API_BASE}/applications/${applicationId}/pdf`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      let msg = `PDF download failed (${res.status})`;
+      try {
+        const d = await res.json();
+        if (d?.detail) msg = String(d.detail);
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${referenceCode}_MOCK_DRAFT.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
 
   getEvaluationScenarios: () => request<{ total: number; scenarios: any[] }>('/evaluation/scenarios'),
 

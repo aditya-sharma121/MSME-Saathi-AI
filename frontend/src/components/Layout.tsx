@@ -174,7 +174,13 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge variant="provisional">Journey: Udyam (Provisional)</StatusBadge>
+              <StatusBadge variant={business?.detected_journey_code === 'udyam_assist' ? 'verified' : business?.detected_journey_code === 'unsupported_referral' ? 'warning' : 'provisional'}>
+                {business?.detected_journey_code === 'udyam_assist'
+                  ? 'Journey: UAP (Informal)'
+                  : business?.detected_journey_code === 'unsupported_referral'
+                  ? 'Journey: Referral / Escalation'
+                  : 'Journey: Udyam (Provisional)'}
+              </StatusBadge>
               <StatusBadge variant={isSimulatedAi ? 'demo' : 'verified'}>
                 {isSimulatedAi ? 'Demo Mode (Deterministic AI)' : `Live LLM (${providerMode.toUpperCase()})`}
               </StatusBadge>

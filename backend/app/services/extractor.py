@@ -172,13 +172,25 @@ def _parse_amount_to_lakhs(text: str) -> Optional[float]:
 
 
 def _detect_yes_no(lower: str, positive_terms: List[str], negative_terms: List[str]) -> Optional[bool]:
+    def _matches(term: str) -> bool:
+        if term.isascii() and len(term) <= 4:
+            return re.search(rf"\b{re.escape(term)}\b", lower) is not None
+        return term in lower
+
     for neg in negative_terms:
-        if neg in lower:
+        if _matches(neg):
             return False
     for pos in positive_terms:
-        if pos in lower:
+        if _matches(pos):
             return True
     return None
+
+
+def _is_question_message(raw: str, lower: str) -> bool:
+    if raw.strip().endswith("?"):
+        return True
+    q_words = ["kitna", "kaise", "kahan", "kab", "kyun", "what", "how", "when", "where", "which", "कितना", "कितनी", "कैसे", "कहां", "कब", "क्यों"]
+    return any(re.search(rf"\b{re.escape(w)}\b", lower) if w.isascii() else (w in lower) for w in q_words)
 
 
 def detect_language(text: str, preferred: str = "en") -> str:
@@ -309,6 +321,7 @@ def extract_business_fields(
         extracted["business_name"] = raw.strip(" .,'\"")
 
     # 8. Aadhaar / PAN / GSTIN / Bank readiness
+    is_question = _is_question_message(raw, lower)
     if "aadhaar" in lower or "aadhar" in lower or "आधार" in lower:
         yn = _detect_yes_no(
             lower,
@@ -317,7 +330,7 @@ def extract_business_fields(
         )
         if yn is not None:
             extracted["has_aadhaar"] = yn
-    elif last_asked_field == "has_aadhaar":
+    elif last_asked_field == "has_aadhaar" and not is_question:
         yn = _detect_yes_no(lower, ["yes", "have", "hai", "ready", "haan", "ha", "हाँ", "हां", "available"], ["no", "nahi", "don't", "dont", "नहीं"])
         if yn is not None:
             extracted["has_aadhaar"] = yn
@@ -330,7 +343,7 @@ def extract_business_fields(
         )
         if yn is not None:
             extracted["has_pan"] = yn
-    elif last_asked_field == "has_pan":
+    elif last_asked_field == "has_pan" and not is_question:
         yn = _detect_yes_no(lower, ["yes", "have", "hai", "ready", "haan", "ha", "हाँ", "हां"], ["no", "nahi", "don't", "dont", "नहीं"])
         if yn is not None:
             extracted["has_pan"] = yn
@@ -342,7 +355,7 @@ def extract_business_fields(
                 extracted["is_gst_mandatory"] = False
         elif any(p in lower for p in ["have gst", "gstin hai", "gst hai", "already registered", "gst registered", "जीएसटी है"]):
             extracted["has_gstin"] = True
-    elif last_asked_field == "has_gstin":
+    elif last_asked_field == "has_gstin" and not is_question:
         if any(p in lower for p in ["exempt", "not required", "no", "nahi", "don't", "dont", "नहीं", "छूट"]):
             extracted["has_gstin"] = False
             if "exempt" in lower or "छूट" in lower:
@@ -358,7 +371,7 @@ def extract_business_fields(
         )
         if yn is not None:
             extracted["has_bank_account"] = yn
-    elif last_asked_field == "has_bank_account":
+    elif last_asked_field == "has_bank_account" and not is_question:
         yn = _detect_yes_no(lower, ["yes", "have", "hai", "ready", "haan", "ha", "हाँ", "हां"], ["no", "nahi", "don't", "dont", "नहीं"])
         if yn is not None:
             extracted["has_bank_account"] = yn

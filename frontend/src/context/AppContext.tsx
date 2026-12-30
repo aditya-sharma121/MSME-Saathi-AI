@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api } from '../api/client';
+import { api, getAuthToken, setAuthToken } from '../api/client';
 import type {
   BusinessProfile,
   JourneySummary,
@@ -114,8 +114,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [refreshHealth]);
 
   useEffect(() => {
-    if (user && businessId) {
+    if (user && businessId && getAuthToken()) {
       refreshOverview(businessId);
+    } else if (user && !getAuthToken()) {
+      // Force fresh login if legacy localStorage state has no signed session token
+      setUser(null);
+      localStorage.removeItem(STORAGE_USER);
     }
   }, [user, businessId]);
 
@@ -125,6 +129,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setError(null);
       try {
         const res = await api.demoLogin({ name, email, preferred_language: lang });
+        setAuthToken(res.access_token);
         setUser(res.user);
         setBusinessId(res.default_business_id);
         setLanguage(lang);
@@ -141,6 +146,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const logout = useCallback(() => {
+    setAuthToken(null);
     setUser(null);
     setBusinessId(null);
     setBusiness(null);

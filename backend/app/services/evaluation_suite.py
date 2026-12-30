@@ -1,4 +1,4 @@
-"""Real executable 32-scenario evaluation suite for MSME Saathi AI.
+"""Real executable 34-scenario evaluation suite for MSME Saathi AI.
 
 Measures actual execution pass/fail, latency, RAG retrieval success, unsupported answer rate,
 and estimated API usage. Never fabricates results.

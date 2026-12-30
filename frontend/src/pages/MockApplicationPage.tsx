@@ -104,14 +104,20 @@ export const MockApplicationPage: React.FC = () => {
           >
             <RefreshCw className="h-3.5 w-3.5" /> Sync from Profile
           </button>
-          <a
-            href={api.pdfDownloadUrl(app.id)}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await api.downloadMockPdf(app.id, app.reference_code);
+                setNotice('Downloaded MOCK PDF draft (NOT OFFICIALLY SUBMITTED).');
+              } catch (ex: any) {
+                setNotice(`Error: ${ex?.message || 'PDF download failed'}`);
+              }
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 px-4 py-2 text-xs font-semibold text-white shadow"
           >
             <Download className="h-3.5 w-3.5" /> Download Mock PDF Draft
-          </a>
+          </button>
         </div>
       </div>
 

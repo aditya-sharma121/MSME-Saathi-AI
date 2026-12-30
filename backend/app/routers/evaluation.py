@@ -7,8 +7,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import ConversationMessage, EvaluationRun
+from ..models import ConversationMessage, EvaluationRun, User
 from ..schemas import EvaluationRunOut
+from ..security import get_current_user
 from ..services.evaluation_suite import SCENARIOS, run_evaluation_suite
 
 router = APIRouter(prefix="/evaluation", tags=["Testing & Evaluation"])
@@ -20,17 +21,26 @@ def list_scenarios():
 
 
 @router.post("/run", response_model=EvaluationRunOut)
-def trigger_evaluation_run(db: Session = Depends(get_db)):
+def trigger_evaluation_run(
+    _current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     return run_evaluation_suite(db, persist=True)
 
 
 @router.get("/runs", response_model=List[EvaluationRunOut])
-def list_evaluation_runs(db: Session = Depends(get_db)):
+def list_evaluation_runs(
+    _current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     return db.query(EvaluationRun).order_by(EvaluationRun.id.desc()).limit(10).all()
 
 
 @router.get("/telemetry", response_model=dict)
-def live_telemetry(db: Session = Depends(get_db)):
+def live_telemetry(
+    _current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     msgs = db.query(ConversationMessage).filter_by(role="assistant").all()
     latencies = [m.latency_ms for m in msgs if m.latency_ms is not None]
     total_tokens = sum(m.estimated_tokens or 0 for m in msgs)

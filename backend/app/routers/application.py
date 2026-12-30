@@ -9,8 +9,9 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import BusinessProfile, MockApplication
+from ..models import BusinessProfile, MockApplication, User
 from ..schemas import MockApplicationOut, MockApplicationUpdateRequest
+from ..security import assert_application_owner, assert_business_owner, get_current_user
 from ..services.application_validator import validate_mock_application_data
 from ..services.journey_engine import classify_msme, update_workflow_progress
 from ..services.pdf_service import generate_mock_application_pdf
@@ -46,10 +47,12 @@ def _build_prefill(biz: BusinessProfile) -> dict:
 
 
 @router.get("/business/{business_id}", response_model=MockApplicationOut)
-def get_or_generate_mock_application(business_id: int, db: Session = Depends(get_db)):
-    biz = db.query(BusinessProfile).filter_by(id=business_id).first()
-    if not biz:
-        raise HTTPException(status_code=404, detail="Business profile not found")
+def get_or_generate_mock_application(
+    business_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    biz = assert_business_owner(db, business_id, current_user)
 
     app_rec = (
         db.query(MockApplication)
@@ -79,10 +82,12 @@ def get_or_generate_mock_application(business_id: int, db: Session = Depends(get
 
 
 @router.post("/business/{business_id}/sync", response_model=MockApplicationOut)
-def sync_from_profile(business_id: int, db: Session = Depends(get_db)):
-    biz = db.query(BusinessProfile).filter_by(id=business_id).first()
-    if not biz:
-        raise HTTPException(status_code=404, detail="Business profile not found")
+def sync_from_profile(
+    business_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    biz = assert_business_owner(db, business_id, current_user)
     app_rec = (
         db.query(MockApplication)
         .filter_by(business_id=biz.id)
@@ -117,10 +122,13 @@ def sync_from_profile(business_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{application_id}", response_model=MockApplicationOut)
-def update_mock_application(application_id: int, payload: MockApplicationUpdateRequest, db: Session = Depends(get_db)):
-    app_rec = db.query(MockApplication).filter_by(id=application_id).first()
-    if not app_rec:
-        raise HTTPException(status_code=404, detail="Mock application not found")
+def update_mock_application(
+    application_id: int,
+    payload: MockApplicationUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    app_rec = assert_application_owner(db, application_id, current_user)
     biz = db.query(BusinessProfile).filter_by(id=app_rec.business_id).first()
 
     fd = dict(payload.form_data or {})
@@ -164,10 +172,12 @@ def update_mock_application(application_id: int, payload: MockApplicationUpdateR
 
 
 @router.get("/{application_id}/pdf")
-def download_mock_application_pdf(application_id: int, db: Session = Depends(get_db)):
-    app_rec = db.query(MockApplication).filter_by(id=application_id).first()
-    if not app_rec:
-        raise HTTPException(status_code=404, detail="Mock application not found")
+def download_mock_application_pdf(
+    application_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    app_rec = assert_application_owner(db, application_id, current_user)
     biz = db.query(BusinessProfile).filter_by(id=app_rec.business_id).first()
     pdf_bytes = generate_mock_application_pdf(app_rec, biz)
     app_rec.pdf_generated_at = datetime.now(timezone.utc)

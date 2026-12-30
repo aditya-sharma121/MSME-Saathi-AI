@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import BusinessProfile, ServiceJourney, User, WorkflowProgress
 from ..schemas import BusinessCreateRequest, BusinessOut, BusinessUpdateRequest
+from ..security import assert_business_owner, get_current_user
 from ..services.checklist_service import sync_checklist_for_business
 from ..services.journey_engine import evaluate_journey_and_gaps, update_workflow_progress
 
@@ -52,19 +53,28 @@ def _serialize_progress(prog: WorkflowProgress | None) -> dict:
 
 
 @router.get("/user/{user_id}", response_model=List[BusinessOut])
-def list_user_businesses(user_id: int, db: Session = Depends(get_db)):
-    return db.query(BusinessProfile).filter_by(user_id=user_id).order_by(BusinessProfile.updated_at.desc()).all()
+def list_user_businesses(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Forbidden: cannot list another user's businesses.")
+    return db.query(BusinessProfile).filter_by(user_id=current_user.id).order_by(BusinessProfile.updated_at.desc()).all()
 
 
 @router.post("", response_model=BusinessOut)
-def create_business(payload: BusinessCreateRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter_by(id=payload.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+def create_business(
+    payload: BusinessCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if payload.user_id and payload.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Forbidden: cannot create a business for another user.")
     biz = BusinessProfile(
-        user_id=user.id,
+        user_id=current_user.id,
         business_name=payload.business_name,
-        owner_name=payload.owner_name or user.name.replace(" (Demo)", ""),
+        owner_name=payload.owner_name or current_user.name.replace(" (Demo)", ""),
     )
     db.add(biz)
     db.flush()
@@ -77,10 +87,12 @@ def create_business(payload: BusinessCreateRequest, db: Session = Depends(get_db
 
 
 @router.get("/{business_id}", response_model=dict)
-def get_business_overview(business_id: int, db: Session = Depends(get_db)):
-    biz = db.query(BusinessProfile).filter_by(id=business_id).first()
-    if not biz:
-        raise HTTPException(status_code=404, detail="Business profile not found")
+def get_business_overview(
+    business_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    biz = assert_business_owner(db, business_id, current_user)
     journey = db.query(ServiceJourney).filter_by(code=biz.detected_journey_code).first()
     prog = db.query(WorkflowProgress).filter_by(business_id=biz.id).first()
     ready_docs = sum(1 for c in biz.checklist_items if c.is_available)
@@ -108,10 +120,13 @@ def get_business_overview(business_id: int, db: Session = Depends(get_db)):
 
 
 @router.patch("/{business_id}", response_model=dict)
-def update_business(business_id: int, payload: BusinessUpdateRequest, db: Session = Depends(get_db)):
-    biz = db.query(BusinessProfile).filter_by(id=business_id).first()
-    if not biz:
-        raise HTTPException(status_code=404, detail="Business profile not found")
+def update_business(
+    business_id: int,
+    payload: BusinessUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    biz = assert_business_owner(db, business_id, current_user)
 
     updates = payload.model_dump(exclude_unset=True)
     # Never store full Aadhaar number; keep last 4 digits only
@@ -134,10 +149,12 @@ def update_business(business_id: int, payload: BusinessUpdateRequest, db: Sessio
 
 
 @router.get("/{business_id}/referral", response_model=dict)
-def get_referral_guidance(business_id: int, db: Session = Depends(get_db)):
-    biz = db.query(BusinessProfile).filter_by(id=business_id).first()
-    if not biz:
-        raise HTTPException(status_code=404, detail="Business profile not found")
+def get_referral_guidance(
+    business_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    biz = assert_business_owner(db, business_id, current_user)
     journey = db.query(ServiceJourney).filter_by(code=biz.detected_journey_code).first()
     return {
         "journey_code": biz.detected_journey_code,

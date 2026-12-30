@@ -56,7 +56,7 @@
 7. **Personalized Document / Information Checklist** — each item includes why needed, mandatory vs conditional status, official source reference, and user-toggleable availability status. Clearly notes that **Udyam Registration is paperless** (details are entered/verified online rather than uploaded).
 8. **Mock Application Generator** — auto-fills collected fields, highlights missing/invalid fields (PAN regex, IFSC regex, 6-digit PIN, masked Aadhaar 4 digits only for privacy), allows inline editing, validates required fields, and generates a downloadable **ReportLab PDF draft** prominently stamped `MOCK APPLICATION — NOT OFFICIALLY SUBMITTED`.
 9. **Referral & Escalation Guidance** — verified official portal links (`udyamregistration.gov.in`, `champions.gov.in`, `msme.gov.in`), DIC handholding guidance, and explicit escalation triggers (e.g., PAN/Aadhaar mismatch, missing PAN, exceeds Medium threshold, non-Udyam licence query).
-10. **Testing & Evaluation Dashboard** — 32+ executable test scenarios covering English, Hindi, Hinglish, incomplete inputs, ambiguous inputs, myths/incorrect claims, unsupported requests, invalid fields, repeated questions, missing evidence, API-unavailable fallback, and latency/cost measurement — reporting **actual execution results only**.
+10. **Testing & Evaluation Dashboard** — 34 executable test scenarios covering English, Hindi, Hinglish, incomplete inputs, ambiguous inputs, myths/incorrect claims, unsupported requests, invalid fields, repeated questions, missing evidence, API-unavailable fallback, and latency/cost measurement — reporting **actual execution results only**.
 
 ---
 
@@ -101,7 +101,7 @@ msme-saathi-ai/
 │   │       ├── rag_engine.py        # Embedding/vector retrieval over verified KB
 │   │       ├── checklist_service.py # Evidence-backed document checklist generator
 │   │       ├── pdf_service.py       # ReportLab MOCK APPLICATION PDF generator
-│   │       ├── evaluation_suite.py  # 32+ real executable evaluation tests
+│   │       ├── evaluation_suite.py  # 34 real executable evaluation tests
 │   │       └── seed.py              # Official KB, journeys, requirements, demo user
 │   ├── knowledge_base/              # Curated official government source documents (JSON/MD)
 │   └── tests/                       # Automated pytest suite

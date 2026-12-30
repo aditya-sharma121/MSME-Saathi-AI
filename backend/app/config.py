@@ -44,11 +44,21 @@ class Settings:
     est_input_cost_per_1m: float = float(os.getenv("EST_INPUT_COST_PER_1M", "0.59"))
     est_output_cost_per_1m: float = float(os.getenv("EST_OUTPUT_COST_PER_1M", "0.79"))
 
+    session_secret: str = os.getenv("SESSION_SECRET", "").strip()
+    session_ttl_hours: int = int(os.getenv("SESSION_TTL_HOURS", "24"))
+    allow_demo_login: bool = (
+        os.getenv("ALLOW_DEMO_LOGIN", "true" if os.getenv("APP_ENV", "development") != "production" else "false")
+        .strip()
+        .lower()
+        == "true"
+    )
+
     knowledge_base_path: Path = BASE_DIR / "knowledge_base" / "official_sources.json"
 
     @property
     def cors_origins(self) -> List[str]:
-        return [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
+        # Never allow wildcard '*' with allow_credentials=True
+        return [o.strip() for o in self.cors_origins_raw.split(",") if o.strip() and o.strip() != "*"]
 
     @property
     def effective_provider(self) -> str:

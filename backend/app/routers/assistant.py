@@ -8,8 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import BusinessProfile, Conversation, ConversationMessage
+from ..models import BusinessProfile, Conversation, ConversationMessage, User
 from ..schemas import BusinessOut, ChatRequest, ChatResponse, MessageOut
+from ..security import assert_business_owner, assert_conversation_owner, get_current_user
 from ..services.checklist_service import sync_checklist_for_business
 from ..services.extractor import detect_language, extract_business_fields
 from ..services.journey_engine import (
@@ -27,7 +28,12 @@ router = APIRouter(prefix="/assistant", tags=["Voice & AI Assistant"])
 
 
 @router.get("/conversations/{business_id}", response_model=List[dict])
-def list_conversations(business_id: int, db: Session = Depends(get_db)):
+def list_conversations(
+    business_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    assert_business_owner(db, business_id, current_user)
     convs = (
         db.query(Conversation)
         .filter_by(business_id=business_id)
@@ -48,23 +54,29 @@ def list_conversations(business_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/conversations/{conversation_id}/messages", response_model=List[MessageOut])
-def get_conversation_messages(conversation_id: int, db: Session = Depends(get_db)):
-    conv = db.query(Conversation).filter_by(id=conversation_id).first()
-    if not conv:
-        raise HTTPException(status_code=404, detail="Conversation not found")
+def get_conversation_messages(
+    conversation_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    conv = assert_conversation_owner(db, conversation_id, current_user)
     return conv.messages
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat_with_assistant(payload: ChatRequest, db: Session = Depends(get_db)):
+async def chat_with_assistant(
+    payload: ChatRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     t_start = time.perf_counter()
-    biz = db.query(BusinessProfile).filter_by(id=payload.business_id).first()
-    if not biz:
-        raise HTTPException(status_code=404, detail="Business profile not found")
+    biz = assert_business_owner(db, payload.business_id, current_user)
 
     conv = None
     if payload.conversation_id:
-        conv = db.query(Conversation).filter_by(id=payload.conversation_id, business_id=biz.id).first()
+        conv = assert_conversation_owner(db, payload.conversation_id, current_user)
+        if conv.business_id != biz.id:
+            raise HTTPException(status_code=403, detail="Forbidden: conversation does not belong to this business.")
     if not conv:
         conv = Conversation(
             business_id=biz.id,

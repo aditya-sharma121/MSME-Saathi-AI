@@ -59,7 +59,48 @@
 
 ---
 
-## Post-Development Audit Results (Actual Executed Checks)
+## Security Audit & Hardening (Priority 1) — PASS
+
+1. **Signed Session Token Authentication (`backend/app/security.py`)**
+   - Added HMAC-SHA256 bearer session tokens (`SESSION_SECRET` from env; random ephemeral secret generated per process in dev if unset — zero hardcoded production secrets).
+   - Demo login (`POST /api/v1/auth/demo-login`) issues a **demo session token ONLY** (explicitly flagged `is_demo_session: true` and `"Demo session token ONLY — NOT real or government authentication"`). Can be disabled in production via `ALLOW_DEMO_LOGIN=false`.
+   - Zero passwords stored insecurely; Aadhaar input is masked to last 4 digits (`aadhaar_last4`).
+2. **Endpoint Auth & Strict Ownership Enforcement**
+   - Protected `/auth/me`, `/auth/users` (returns **only** the authenticated user to block email enumeration), `/businesses/*`, `/assistant/*`, `/checklist/*`, `/applications/*` (including PDF download!), and `/evaluation/run|runs|telemetry`.
+   - Added `assert_business_owner`, `assert_conversation_owner`, `assert_checklist_owner`, and `assert_application_owner` helpers returning `403 Forbidden` on any cross-user attempt.
+   - `/knowledge/search` keeps read-only official KB access open, but only logs `business_id` if an authenticated owner matches.
+   - Updated `config.py` so `CORS_ORIGINS` never allows wildcard `*` with `allow_credentials=True`.
+3. **Frontend Auth Client & Protected PDF Download**
+   - `frontend/src/api/client.ts` attaches `Authorization: Bearer <token>` on every API call and clears legacy tokenless sessions cleanly.
+   - `frontend/src/pages/MockApplicationPage.tsx` downloads PDFs via authenticated `fetch()` + `Blob` instead of an unprotected `<a href>`.
+4. **Automated Security & Workflow Test Results (`pytest -v` in `.venv_audit`) — PASS**
+   - **`6 passed, 8 warnings in 10.35s`**
+   - `test_health_and_sources`: **PASS**
+   - `test_unauthenticated_access_blocked` (`401` on all sensitive routes): **PASS**
+   - `test_cross_user_isolation_and_no_enumeration` (`403` on 14 cross-user read/write/chat/checklist/PDF/spoof attempts + `/auth/users` returns only self): **PASS**
+   - `test_full_end_to_end_journey_and_pdf` (incl. 12-digit Aadhaar masking & `401` unauth PDF check): **PASS**
+   - `test_hindi_and_uap_escalation`: **PASS**
+   - `test_evaluation_suite_all_pass` (`total_tests == 34`, `0` failed, `0.0%` unsafe rate): **PASS**
+
+## Evaluation Mismatch Resolution (Priority 3) — PASS
+- Replaced remaining `32` / `32+` references in `docs/PHASE1_RESEARCH_AND_PLAN.md` and `backend/app/services/evaluation_suite.py` docstring with **34**.
+- Frontend `npm run build` (`tsc && vite build`) after security updates: **PASS** (`1606 modules transformed`, `0` errors, `7.56s`).
+
+## Deployment Configuration (Priority 4) — READY (Not Publicly Deployed)
+- `frontend/vercel.json`: verified SPA rewrite rule (`/(.*)` → `/index.html`).
+- `backend/render.yaml`: added Render Blueprint (Python web service + PostgreSQL DB + auto-generated `SESSION_SECRET` + `CORS_ORIGINS` placeholder + `healthCheckPath: /api/v1/health`).
+- `backend/requirements.txt`: includes `scikit-learn>=1.5.0`.
+- **Public Deployment:** **NOT DEPLOYED** (no live Render/Vercel URLs yet).
+- **Live LLM API:** **NOT TESTED** (no `GROQ_API_KEY` / `OPENAI_API_KEY` configured; Demo Mode active).
+- **Browser QA (Priority 2) — PASS (12/12 Pages)**
+  - Completed full end-to-end interactive browser pass across all 12 pages at `http://localhost:5173/` against the Bearer-auth-secured backend (`http://127.0.0.1:8000`).
+  - **Console errors:** `0`. **HTTP `>= 400` errors:** `0`.
+  - **Pages verified:** `/` (Landing, Provisional label), `/login` (EN/HI/Hinglish + Bearer session token), `/dashboard` (`80%`, `0` missing, `7/7` docs), `/profile` (PIN update + save notice), `/assistant` (EN Micro + `.gov.in` citations, Hinglish `100% FREE`, Hindi UAP routing), `/journey` (UAP `88%` confidence + 6 steps), `/missing-info`, `/checklist` (toggle `2/2` → `1/2`), `/mock-application` (Banner, validation guard, authenticated PDF download `MOCK-UDY-81668C03_MOCK_DRAFT.pdf`, `5.6 kB`), `/knowledge` (all 6 sources + `"gst exemption"` RAG search), `/referral` (4 `.gov.in` portals + DIC note + disclaimer), `/testing` (`Run #4`: `34/34 passed`, `0` failed, `7.99 ms` avg latency, `100%` retrieval, `0%` unsafe rate).
+  - **Voice / Mic / TTS:** STT & TTS reported supported in browser; Auto-Speak toggled ON cleanly; clicking mic entered `"● Listening (EN)... Stop"` then showed graceful fallback `"Voice capture error: network. Text input fallback is ready below."` (expected in headless Chromium without speech service access).
+  - **Bugs Caught & Fixed During Browser QA:**
+    1. Fixed Hinglish question false-positive in `backend/app/services/extractor.py` where `"lagta hai?"` matched substring `"hai"` when `last_asked_field="has_aadhaar"`. Added word-boundary matching in `_detect_yes_no` and `_is_question_message` guard; added regression test `test_question_does_not_falsely_answer_yes_no_field`.
+    2. Updated top header badge in `frontend/src/components/Layout.tsx` to dynamically reflect `Journey: UAP (Informal)` and `Journey: Referral / Escalation` alongside `Journey: Udyam (Provisional)`.
+  - **Post-fix Verification:** `pytest -v` in `.venv_audit` → **`7 passed, 8 warnings in 9.34s`**.
 
 1. **Backend Import & Dependency Audit — PASS (after fix)**
    - Found `scikit-learn` (`sklearn.feature_extraction.text.TfidfVectorizer`, `sklearn.metrics.pairwise.cosine_similarity` in `backend/app/services/rag_engine.py`) was **missing** from `backend/requirements.txt`.
